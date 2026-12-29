@@ -135,7 +135,7 @@ final class Sampler: @unchecked Sendable {
         withUnsafeBytes(of: &accessories) { raw in
             raw.bindMemory(to: Accessory.self).prefix(Int(naccessories)).map { a in
                 let charges = withUnsafeBytes(of: a.charge) { Array($0.bindMemory(to: AccessoryCharge.self)) }
-                return AccessoryReading(id: text(a.id), kind: a.kind, name: text(a.name), charges: charges.enumerated().filter { $0.element.percent >= 0 }.map {
+                return AccessoryReading(id: text(a.id), kind: a.kind, appleProduct: Int(a.apple_product), name: text(a.name), charges: charges.enumerated().filter { $0.element.percent >= 0 }.map {
                     .init(id: $0.offset, percent: Int($0.element.percent), charging: $0.element.charging, low: $0.element.low)
                 })
             }

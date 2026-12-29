@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 
 struct SensorReading: Identifiable, Equatable {
     let id: Int
@@ -136,6 +136,7 @@ struct AccessoryReading: Identifiable, Equatable {
     struct Charge: Identifiable, Equatable { let id: Int, percent: Int, charging: Bool, low: Bool }     // id: PART_*
     let id: String
     let kind: AccessoryKind
+    let appleProduct: Int
     let name: String
     let charges: [Charge]
 
@@ -155,7 +156,7 @@ struct AccessoryReading: Identifiable, Equatable {
     }
     var icon: String {
         switch kind {
-        case ACCESSORY_HEADPHONES: "headphones"
+        case ACCESSORY_HEADPHONES: Self.available(buds.pair)
         case ACCESSORY_SPEAKER: "hifispeaker.fill"
         case ACCESSORY_KEYBOARD: "keyboard.fill"
         case ACCESSORY_MOUSE: "computermouse.fill"
@@ -166,6 +167,31 @@ struct AccessoryReading: Identifiable, Equatable {
         case ACCESSORY_STYLUS: "pencil.tip"
         default: "dot.radiowaves.left.and.right"
         }
+    }
+
+    /// The picture of one part, or nil for a device in one piece.
+    func icon(of part: Int) -> String? {
+        switch part {
+        case Int(PART_LEFT.rawValue): Self.available(buds.left)
+        case Int(PART_RIGHT.rawValue): Self.available(buds.right)
+        case Int(PART_CASE.rawValue): Self.available(buds.box)
+        default: nil
+        }
+    }
+    /// Pictures that look like the real thing, best first: older systems lack the newer ones.
+    private var buds: (pair: [String], left: [String], right: [String], box: [String]) {
+        switch appleProduct {
+        case 0x2002, 0x200F: (["airpods"], ["airpod.left"], ["airpod.right"], ["airpods.chargingcase.fill"])
+        case 0x2013: (["airpods.gen3"], ["airpod.gen3.left"], ["airpod.gen3.right"], ["airpods.gen3.chargingcase.wireless.fill"])
+        case 0x2019, 0x201B: (["airpods.gen4", "airpods.gen3"], ["airpods.gen4.left", "airpod.gen3.left"], ["airpods.gen4.right", "airpod.gen3.right"],
+                              ["airpods.gen4.chargingcase.wireless.fill", "airpods.gen3.chargingcase.wireless.fill"])
+        case 0x200E, 0x2014, 0x2024, 0x2027: (["airpodspro"], ["airpodpro.left"], ["airpodpro.right"], ["airpodspro.chargingcase.wireless.fill"])
+        case 0x200A, 0x201F: (["airpodsmax"], [], [], [])
+        default: ([charges.count > 1 ? "earbuds" : "headphones"], ["earbud.left", "earbuds"], ["earbud.right", "earbuds"], ["earbuds.case.fill"])
+        }
+    }
+    private static func available(_ names: [String]) -> String {
+        names.first { NSImage(systemSymbolName: $0, accessibilityDescription: nil) != nil } ?? "headphones"
     }
 }
 

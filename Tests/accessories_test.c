@@ -21,6 +21,12 @@ static CFMutableDictionaryRef source(CFStringRef group, CFStringRef name, CFStri
     return d;
 }
 
+static void made_by(CFMutableDictionaryRef d, int vendor, int product) {
+    CFNumberRef v = CFNumberCreate(NULL, kCFNumberIntType, &vendor), p = CFNumberCreate(NULL, kCFNumberIntType, &product);
+    CFDictionarySetValue(d, CFSTR("Vendor ID"), v), CFDictionarySetValue(d, CFSTR("Product ID"), p);
+    CFRelease(v), CFRelease(p);
+}
+
 static void read_list(CFMutableDictionaryRef *d, int n) {
     CFArrayRef list = CFArrayCreate(NULL, (const void **)d, n, &kCFTypeArrayCallBacks);
     for (int i = 0; i < n; i++) CFRelease(d[i]);
@@ -62,6 +68,11 @@ static void other_devices(void) {
 
     read_list((CFMutableDictionaryRef[]){source(CFSTR("D"), CFSTR("Silent"), CFSTR("Speaker"), NULL, -1, false)}, 1);
     check(naccessories == 0, "a device without a charge is left out");
+
+    CFMutableDictionaryRef apple = source(CFSTR("F"), CFSTR("1"), CFSTR("Headset"), NULL, 50, false), other = source(CFSTR("G"), CFSTR("2"), CFSTR("Headset"), NULL, 50, false);
+    made_by(apple, 76, 0x201B), made_by(other, 1, 0x201B);
+    read_list((CFMutableDictionaryRef[]){apple, other}, 2);
+    check(accessories[0].apple_product == 0x201B && accessories[1].apple_product == 0, "only a product of Apple counts as one");
 
     CFMutableDictionaryRef many[MAX_ACCESSORIES + 4];
     for (int i = 0; i < MAX_ACCESSORIES + 4; i++) {

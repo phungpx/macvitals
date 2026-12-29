@@ -23,6 +23,7 @@ typedef struct {
     char id[64];                 // the same for every part of a device
     char name[128];              // "" if unknown
     AccessoryKind kind;
+    int apple_product;           // which AirPods, for example, or 0 if Apple did not make it
     AccessoryCharge charge[PART_COUNT];
 } Accessory;
 

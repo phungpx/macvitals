@@ -226,13 +226,19 @@ private struct AccessoriesCard: View {
             }
             .lineLimit(1).truncationMode(.tail)
             Spacer(minLength: 12)
-            HStack(spacing: 20) { ForEach(d.charges) { charge($0) } }
+            HStack(spacing: 20) { ForEach(d.charges) { charge($0, icon: d.icon(of: $0.id)) } }
         }
         .frame(height: 32)
         .accessibilityElement(children: .combine)
     }
 
-    private func charge(_ c: AccessoryReading.Charge) -> some View {
+    private func charge(_ c: AccessoryReading.Charge, icon: String?) -> some View {
+        HStack(spacing: 8) {
+            if let icon { Image(systemName: icon).font(.system(size: 22)).foregroundStyle(Color.ink).frame(width: 34, height: 32).accessibilityHidden(true) }
+            gauge(c)
+        }
+    }
+    private func gauge(_ c: AccessoryReading.Charge) -> some View {
         VStack(spacing: 5) {
             HStack(spacing: 4) {
                 Text(part(c.id)).foregroundStyle(Color.ink2)

@@ -163,7 +163,7 @@ final class Model: ObservableObject {
                 latest.ports![i].devices = latest.ports![i].devices.map { DeviceReading(id: $0.id, kind: $0.kind, name: "", maker: "", depth: $0.depth, link: $0.link, read: $0.read, write: $0.write, screen: $0.screen) }
             }
         }
-        if Self.demo { latest.accessories = latest.accessories?.map { AccessoryReading(id: $0.id, kind: $0.kind, name: "", charges: $0.charges) } }
+        if Self.demo { latest.accessories = latest.accessories?.map { AccessoryReading(id: $0.id, kind: $0.kind, appleProduct: $0.appleProduct, name: "", charges: $0.charges) } }
         latestHistory.append(latest, sampled: sampled)
         // Redrawing the menu bar costs more than measuring, so it keeps to a slow pulse.
         if Date().timeIntervalSince(titleChanged) >= 4.5 { updateMenuTitle() }

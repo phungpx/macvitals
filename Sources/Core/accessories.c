@@ -15,6 +15,7 @@ Accessory accessories[MAX_ACCESSORIES];
 int naccessories;
 
 enum { SOURCES_ACCESSORY = 4 };  // 1 is the battery of the Mac, 3 a UPS
+enum { VENDOR_APPLE = 76 };     // as registered for Bluetooth
 
 static bool text(CFDictionaryRef d, CFStringRef key, char *buf, size_t size) {
     CFTypeRef v = CFDictionaryGetValue(d, key);
@@ -83,6 +84,7 @@ static void add(CFDictionaryRef d) {
         text(d, CFSTR("Name"), a->name, sizeof a->name);
         text(d, CFSTR("Accessory Category"), category, sizeof category);
         a->kind = kind_of(category);
+        a->apple_product = number(d, CFSTR("Vendor ID"), 0) == VENDOR_APPLE ? number(d, CFSTR("Product ID"), 0) : 0;
     }
     set_charge(a, d);
     CFArrayRef parts = CFDictionaryGetValue(d, CFSTR("Combined Parts"));
