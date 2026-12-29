@@ -131,6 +131,44 @@ struct DeviceReading: Identifiable, Equatable {
     }
 }
 
+/// A connected device that tells macOS its charge.
+struct AccessoryReading: Identifiable, Equatable {
+    struct Charge: Identifiable, Equatable { let id: Int, percent: Int, charging: Bool, low: Bool }     // id: PART_*
+    let id: String
+    let kind: AccessoryKind
+    let name: String
+    let charges: [Charge]
+
+    var kindName: String {
+        switch kind {
+        case ACCESSORY_HEADPHONES: tr("Headphones")
+        case ACCESSORY_SPEAKER: tr("Speaker")
+        case ACCESSORY_KEYBOARD: tr("Keyboard")
+        case ACCESSORY_MOUSE: tr("Mouse")
+        case ACCESSORY_TRACKPAD: tr("Trackpad")
+        case ACCESSORY_PHONE: tr("Phone")
+        case ACCESSORY_WATCH: tr("Watch")
+        case ACCESSORY_GAMEPAD: tr("Game controller")
+        case ACCESSORY_STYLUS: tr("Stylus")
+        default: tr("Unknown device")
+        }
+    }
+    var icon: String {
+        switch kind {
+        case ACCESSORY_HEADPHONES: "headphones"
+        case ACCESSORY_SPEAKER: "hifispeaker.fill"
+        case ACCESSORY_KEYBOARD: "keyboard.fill"
+        case ACCESSORY_MOUSE: "computermouse.fill"
+        case ACCESSORY_TRACKPAD: "rectangle.and.hand.point.up.left.fill"
+        case ACCESSORY_PHONE: "iphone"
+        case ACCESSORY_WATCH: "applewatch"
+        case ACCESSORY_GAMEPAD: "gamecontroller.fill"
+        case ACCESSORY_STYLUS: "pencil.tip"
+        default: "dot.radiowaves.left.and.right"
+        }
+    }
+}
+
 struct Snapshot {
     var tick = 0
     var cores: [Double] = []
@@ -153,6 +191,7 @@ struct Snapshot {
     var sensors: [SensorReading] = []
     var processes: [ProcessRow] = []
     var ports: [PortReading]?      // nil until they are measured
+    var accessories: [AccessoryReading]?     // nil until they are measured
     var boot = Date()
 
     var memUsed: Double { memApp + memWired + memCompressed }

@@ -8,6 +8,8 @@
 
 #include "vitals.h"
 
+#include "accessories.h"
+
 #include "ioreport.h"
 #include "ports.h"
 #include "smc.h"
@@ -475,6 +477,7 @@ void vitals_sample(int what) {
     if (what & S_THERMAL) sample_thermal();
     if (what & S_POWER && !smc_float(smc_code("PSTR"), &vitals.sys_w)) vitals.sys_w = NONE;
     if (what & S_PORTS) ports_sample();
+    if (what & S_ACCESSORIES) accessories_sample();
     if (what & S_PROCS) sample_procs();
 }
 

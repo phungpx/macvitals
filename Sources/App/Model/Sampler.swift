@@ -118,6 +118,7 @@ final class Sampler: @unchecked Sendable {
             }
         }
         if demand.what & S_PORTS != 0 || tick == 1 { s.ports = Self.readPorts() }     // everything was measured once at launch
+        if demand.what & S_ACCESSORIES != 0 || tick == 1 { s.accessories = Self.readAccessories() }
         if demand.what & S_PROCS != 0 { s.processes = withUnsafeBytes(of: &procs) { raw in
             let list = raw.bindMemory(to: Proc.self)
             return (0..<Int(nprocs)).map {
@@ -127,10 +128,22 @@ final class Sampler: @unchecked Sendable {
         return s
     }
 
+    /// C arrays arrive as tuples.
+    private static func text<T>(_ chars: T) -> String { withUnsafeBytes(of: chars) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) } }
+
+    private static func readAccessories() -> [AccessoryReading] {
+        withUnsafeBytes(of: &accessories) { raw in
+            raw.bindMemory(to: Accessory.self).prefix(Int(naccessories)).map { a in
+                let charges = withUnsafeBytes(of: a.charge) { Array($0.bindMemory(to: AccessoryCharge.self)) }
+                return AccessoryReading(id: text(a.id), kind: a.kind, name: text(a.name), charges: charges.enumerated().filter { $0.element.percent >= 0 }.map {
+                    .init(id: $0.offset, percent: Int($0.element.percent), charging: $0.element.charging, low: $0.element.low)
+                })
+            }
+        }
+    }
+
     private static func readPorts() -> [PortReading] {
         func some(_ v: Double) -> Double? { v < 0 ? nil : v }
-        // C arrays arrive as tuples.
-        func text<T>(_ chars: T) -> String { withUnsafeBytes(of: chars) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) } }
         var found = withUnsafeBytes(of: &ports) { raw in
             raw.bindMemory(to: Port.self).prefix(Int(nports)).map { p in
                 PortReading(id: p.id, name: text(p.name), place: text(p.place), link: text(p.link),

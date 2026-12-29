@@ -5,7 +5,7 @@ CFLAGS  ?= -O2 -Wall -Wextra
 CC      := clang
 B       := build
 APP     := $(B)/MacVitals.app
-CORE    := $(B)/vitals.o $(B)/smc.o $(B)/ports.o $(B)/battery.o
+CORE    := $(B)/vitals.o $(B)/smc.o $(B)/ports.o $(B)/battery.o $(B)/accessories.o
 HEADERS := $(wildcard Sources/Core/*.h)
 SWIFT   := $(wildcard Sources/App/*.swift Sources/App/*/*.swift)
 WORDS   := Resources/vi.lproj/Localizable.strings
@@ -56,9 +56,10 @@ $(APP)/Contents/_CodeSignature: $(B)/app.bin Resources/Info.plist Resources/AppI
 	codesign --force --sign - --requirements '=designated => identifier "io.github.greenearth2003.macvitals"' $(APP)
 	@touch $@
 
-test: $(B)/battery_test $(B)/ports_test $(B)/heat_alarm_test $(B)/mac_shape_test $(B)/translation_test
+test: $(B)/battery_test $(B)/ports_test $(B)/accessories_test $(B)/heat_alarm_test $(B)/mac_shape_test $(B)/translation_test
 	$(B)/battery_test
 	$(B)/ports_test
+	$(B)/accessories_test
 	$(B)/heat_alarm_test
 	$(B)/mac_shape_test
 	$(B)/translation_test Sources/App $(WORDS)

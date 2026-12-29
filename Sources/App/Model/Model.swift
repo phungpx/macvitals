@@ -150,6 +150,7 @@ final class Model: ObservableObject {
         latest = snapshot
         // Pages open with what was last known instead of nothing.
         latest.ports = snapshot.ports ?? before.ports
+        latest.accessories = snapshot.accessories ?? before.accessories
         if sampled & S_PROCS == 0 { latest.processes = before.processes }
         if Self.demo {
             let names = ["Xcode", "Safari", "WindowServer", "Music", "kernel_task", "Mail", "Photos", "Finder", "Spotlight", "Terminal", "Notes", "Maps"]
@@ -162,6 +163,7 @@ final class Model: ObservableObject {
                 latest.ports![i].devices = latest.ports![i].devices.map { DeviceReading(id: $0.id, kind: $0.kind, name: "", maker: "", depth: $0.depth, link: $0.link, read: $0.read, write: $0.write, screen: $0.screen) }
             }
         }
+        if Self.demo { latest.accessories = latest.accessories?.map { AccessoryReading(id: $0.id, kind: $0.kind, name: "", charges: $0.charges) } }
         latestHistory.append(latest, sampled: sampled)
         // Redrawing the menu bar costs more than measuring, so it keeps to a slow pulse.
         if Date().timeIntervalSince(titleChanged) >= 4.5 { updateMenuTitle() }
@@ -206,7 +208,7 @@ final class Model: ObservableObject {
         for viewer in viewers {
             let shown: Int = switch viewer {
             case .main where Self.demo: S_ALL     // no gaps in the charts of the screenshots
-            case .main: S_ALL & ~(pages.measured.contains(.processes) ? 0 : S_PROCS) & ~(pages.measured.contains(.ports) ? 0 : S_PORTS)
+            case .main: S_ALL & ~(pages.measured.contains(.processes) ? 0 : S_PROCS) & ~(pages.measured.contains(.ports) ? 0 : S_PORTS) & ~(pages.measured.contains(.battery) ? 0 : S_ACCESSORIES)
             case .menu: S_CPU | S_MEM | S_GPU | S_TEMP_CPU | S_THERMAL | S_BATTERY | S_PROCS
             case .floating: S_CPU | S_MEM | S_GPU | S_TEMP_CPU | S_THERMAL | S_BATTERY | S_NET | S_POWER
             case .pill: S_CPU | S_MEM | S_TEMP_CPU | S_THERMAL

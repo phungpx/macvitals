@@ -87,6 +87,18 @@
 "%d min" = "%d phút";
 
 /* Battery page */
+"Bluetooth devices" = "Thiết bị Bluetooth";
+"Left earbud" = "Tai trái";
+"Right earbud" = "Tai phải";
+"Case" = "Hộp sạc";
+"Low battery" = "Sắp hết pin";
+"Headphones" = "Tai nghe";
+"Speaker" = "Loa";
+"Trackpad" = "Bàn di chuột";
+"Phone" = "Điện thoại";
+"Watch" = "Đồng hồ";
+"Game controller" = "Tay cầm chơi game";
+"Stylus" = "Bút cảm ứng";
 "No battery in this Mac" = "Máy này không có pin";
 "Reading the battery…" = "Đang đọc thông tin pin…";
 "Estimate" = "Ước tính";

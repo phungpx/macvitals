@@ -59,7 +59,8 @@ enum {
     S_PROCS = 2048,                // by far the most expensive
     S_TEMP_BATT = 4096,            // only T_BATT
     S_PORTS = 8192,                // see ports.h
-    S_ALL = 16383
+    S_ACCESSORIES = 16384,         // see accessories.h
+    S_ALL = 32767
 };
 void vitals_sample(int what);
 void vitals_sort(bool by_memory);

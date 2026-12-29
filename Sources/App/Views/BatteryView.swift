@@ -13,6 +13,7 @@ struct BatteryView: View {
                     facts(b).frame(width: 330)
                 }
                 .frame(height: 246)
+                AccessoriesCard(devices: feed.now.accessories ?? [])
                 if b.wear.reliable {
                     projection(b).frame(height: 318).guide(.forecast)
                     HStack(spacing: 14) { table(b); advice(b) }.frame(height: 178)
@@ -25,8 +26,11 @@ struct BatteryView: View {
                 }
             }
         } else {
-            ContentUnavailableView(feed.now.ready && feed.now.batteryPercent == nil ? tr("No battery in this Mac") : tr("Reading the battery…"), systemImage: "battery.0percent")
-                .frame(maxWidth: .infinity, minHeight: 420)
+            VStack(spacing: 14) {
+                AccessoriesCard(devices: feed.now.accessories ?? [])
+                ContentUnavailableView(feed.now.ready && feed.now.batteryPercent == nil ? tr("No battery in this Mac") : tr("Reading the battery…"), systemImage: "battery.0percent")
+                    .frame(maxWidth: .infinity, minHeight: 420)
+            }
         }
     }
 
@@ -196,6 +200,59 @@ struct BatteryView: View {
     private func line(_ icon: String, _ text: String) -> some View {
         Label { Text(text).foregroundStyle(Color.ink).fixedSize(horizontal: false, vertical: true) } icon: { Image(systemName: icon).foregroundStyle(Color.ink2).frame(width: 18) }
             .font(.system(size: 12))
+    }
+}
+
+/// The charge of AirPods, mice, keyboards and so on. Takes no room while none is connected.
+private struct AccessoriesCard: View {
+    let devices: [AccessoryReading]
+
+    var body: some View {
+        if !devices.isEmpty {
+            Card(tr("Bluetooth devices")) {
+                VStack(spacing: 10) { ForEach(devices) { row($0) } }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func row(_ d: AccessoryReading) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: d.icon).font(.system(size: 13, weight: .medium)).foregroundStyle(Color.ink)
+                .frame(width: 32, height: 32).background(Color.track, in: .rect(cornerRadius: 8, style: .continuous))
+            VStack(alignment: .leading, spacing: 1) {
+                Text(d.name.isEmpty ? d.kindName : d.name).font(.system(size: 13, weight: .semibold)).foregroundStyle(Color.ink)
+                if !d.name.isEmpty { Text(d.kindName).font(.system(size: 11)).foregroundStyle(Color.ink2) }
+            }
+            .lineLimit(1).truncationMode(.tail)
+            Spacer(minLength: 12)
+            HStack(spacing: 20) { ForEach(d.charges) { charge($0) } }
+        }
+        .frame(height: 32)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func charge(_ c: AccessoryReading.Charge) -> some View {
+        VStack(spacing: 5) {
+            HStack(spacing: 4) {
+                Text(part(c.id)).foregroundStyle(Color.ink2)
+                Spacer(minLength: 4)
+                if c.charging { Image(systemName: "bolt.fill").foregroundStyle(Color.good).accessibilityLabel(tr("Charging")) }
+                if c.low { Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Color.critical).accessibilityLabel(tr("Low battery")) }
+                Live(Format.percent(Double(c.percent) / 100)).fontWeight(.semibold).foregroundStyle(Color.ink)
+            }
+            .font(.system(size: 12)).lineLimit(1)
+            Meter(value: Double(c.percent) / 100, color: c.low ? .critical : c.charging ? .good : .blue1)
+        }
+        .frame(width: 130)
+    }
+    private func part(_ id: Int) -> String {
+        switch id {
+        case Int(PART_LEFT.rawValue): tr("Left earbud")
+        case Int(PART_RIGHT.rawValue): tr("Right earbud")
+        case Int(PART_CASE.rawValue): tr("Case")
+        default: tr("Battery")
+        }
     }
 }
 

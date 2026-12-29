@@ -2,6 +2,10 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+- The Battery page lists connected Bluetooth devices with their charge: each AirPod and the case, and mice, keyboards or headphones that tell macOS theirs. It marks those that charge or run low. The terminal tool shows the same with `macvitals --accessories`. Checked with AirPods 4 on a MacBook Air M2.
+
 ## [2.1.3] - 2026-12-29
 
 - Uses less memory: about 57 MB instead of 83 MB on a Retina display after visiting every page. macOS no longer keeps a picture of the window for the next restart, pages you have not opened for a minute are let go, and hidden pages go at once when macOS runs short of memory.
